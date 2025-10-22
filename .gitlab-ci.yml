@@ -1,0 +1,165 @@
+image: gcr.io/google.com/cloudsdktool/cloud-sdk:latest
+
+services:
+  - name: docker:24.0.9-dind-alpine3.19
+    command: ["--dns", "8.8.8.8", "--dns", "8.8.4.4"]
+
+stages:
+  - build_and_push
+  - deploy-dev
+  - deploy-qa
+  - deploy-pro
+
+variables:
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_TLS_CERTDIR: ""
+  GIT_DEPTH: 0
+
+# ------------------------------
+# Build & Push Template
+# ------------------------------
+.build_and_push_template:
+  stage: build_and_push
+  script:
+    - |
+      CLEAN_REF_NAME=$(echo "${CI_COMMIT_REF_NAME}" | sed "s/[^a-zA-Z0-9_.-]/-/g")
+      SHORT_COMMIT_SHA=$(echo "${CI_COMMIT_SHA}" | cut -c 1-8)
+      IMAGE_TAG="$CLEAN_REF_NAME-$SHORT_COMMIT_SHA"
+
+      ENV_FILE=".env.$CLEAN_REF_NAME"
+      if [ ! -f "$ENV_FILE" ]; then
+        echo "環境檔案 $ENV_FILE 不存在，使用預設"
+        ENV_FILE=""
+      else
+        echo "使用環境檔案: $ENV_FILE"
+      fi
+
+      echo "🔨 建構 Image: $DOCKER_IMAGE_NAME:$IMAGE_TAG"
+      docker build \
+        --build-arg ENV_FILE_CONTENT="$(cat $ENV_FILE 2>/dev/null || echo '')" \
+        --build-arg BRANCH="$CLEAN_REF_NAME" \
+        --build-arg COMMIT_SHA="$SHORT_COMMIT_SHA" \
+        --build-arg COMMIT_TAG="${CI_COMMIT_TAG:-latest}" \
+        -t "$DOCKER_IMAGE_NAME:$IMAGE_TAG" .
+      docker tag "$DOCKER_IMAGE_NAME:$IMAGE_TAG" "$DOCKER_IMAGE_NAME:latest"
+
+      echo "$GCP_SERVICE_ACCOUNT_KEY" | base64 -d > /tmp/$CI_PIPELINE_ID.json
+      gcloud auth activate-service-account --key-file /tmp/$CI_PIPELINE_ID.json
+      gcloud auth configure-docker $REGISTRY -q
+
+      docker push "$DOCKER_IMAGE_NAME:$IMAGE_TAG"
+      docker push "$DOCKER_IMAGE_NAME:latest"
+  after_script:
+    - rm -f /tmp/$CI_PIPELINE_ID.json
+
+build_and_push-dev:
+  extends: .build_and_push_template
+  variables:
+    REGISTRY: asia-east1-docker.pkg.dev
+    GCP_PROJECT: way-win-dev
+    REPO_NAME: website
+    DOCKER_IMAGE_NAME: $REGISTRY/$GCP_PROJECT/$REPO_NAME/$CI_PROJECT_NAME
+    GCP_SERVICE_ACCOUNT_KEY: $GCP_SERVICE_ACCOUNT_KEY_DEV
+  rules:
+    - if: $CI_COMMIT_BRANCH == "dev"
+
+build_and_push-qa:
+  extends: .build_and_push_template
+  variables:
+    REGISTRY: asia-east1-docker.pkg.dev
+    GCP_PROJECT: way-win-qa
+    REPO_NAME: website
+    DOCKER_IMAGE_NAME: $REGISTRY/$GCP_PROJECT/$REPO_NAME/$CI_PROJECT_NAME
+    GCP_SERVICE_ACCOUNT_KEY: $GCP_SERVICE_ACCOUNT_KEY_QA
+  rules:
+    - if: $CI_COMMIT_BRANCH == "qa"
+
+build_and_push-pro:
+  extends: .build_and_push_template
+  variables:
+    REGISTRY: asia-east1-docker.pkg.dev
+    GCP_PROJECT: wdk-pro-428405
+    REPO_NAME: website
+    DOCKER_IMAGE_NAME: $REGISTRY/$GCP_PROJECT/$REPO_NAME/$CI_PROJECT_NAME
+    GCP_SERVICE_ACCOUNT_KEY: $GCP_SERVICE_ACCOUNT_KEY_PRO
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+
+# ------------------------------
+# Deploy website-front Template
+# ------------------------------
+.deploy_image_template: &deploy_image_template
+  script:
+    - |
+      apt-get update && \
+      apt-get install -y apt-transport-https curl gnupg && \
+      curl https://baltocdn.com/helm/signing.asc | apt-key add - && \
+      echo "deb https://baltocdn.com/helm/stable/debian/ all main" > /etc/apt/sources.list.d/helm-stable-debian.list && \
+      apt-get update && \
+      apt-get install -y helm
+
+    - |
+      case "$ENVIRONMENT" in
+        "dev")
+          echo $GCP_SERVICE_ACCOUNT_KEY_DEV | base64 -d > key.json
+          NAMESPACE="dev"
+          CLUSTER_NAME="dev"
+          ZONE="asia-east1-b"
+          GCP_PROJECT_ID="way-win-dev"
+          ;;
+        "qa")
+          echo $GCP_SERVICE_ACCOUNT_KEY_QA | base64 -d > key.json
+          NAMESPACE="qa"
+          CLUSTER_NAME="cluster-qa"
+          ZONE="asia-east1-a"
+          GCP_PROJECT_ID="way-win-qa"
+          ;;
+        "pro")
+          echo $GCP_SERVICE_ACCOUNT_KEY_PRO | base64 -d > key.json
+          NAMESPACE="pro"
+          CLUSTER_NAME="wdk-pro"
+          ZONE="asia-east1-b"
+          GCP_PROJECT_ID="wdk-pro-428405"
+          ;;
+        *)
+          echo "Unknown environment: $ENVIRONMENT"
+          exit 1
+          ;;
+      esac
+
+    - gcloud auth activate-service-account --key-file=key.json
+    - gcloud config set project $GCP_PROJECT_ID
+    - gcloud container clusters get-credentials $CLUSTER_NAME --zone $ZONE
+
+    - |
+      RELEASE_NAME="website-front-5d-v2-${ENVIRONMENT}"
+      helm upgrade --install "$RELEASE_NAME" ./website-front-5d-v2 \
+        --namespace "$NAMESPACE" \
+        --set image.repository="asia-east1-docker.pkg.dev/way-win-dev/website/5d_v2" \
+        --set image.tag="latest" \
+        --force
+  rules:
+    - when: manual
+  tags:
+    - gke-runner
+
+# ------------------------------
+# Deploy jobs (dev, qa, pro)
+# ------------------------------
+deploy-dev-website-front:
+  stage: deploy-dev
+  <<: *deploy_image_template
+  variables:
+    ENVIRONMENT: "dev"
+
+deploy-qa-website-front:
+  stage: deploy-qa
+  <<: *deploy_image_template
+  variables:
+    ENVIRONMENT: "qa"
+
+deploy-pro-website-front:
+  stage: deploy-pro
+  <<: *deploy_image_template
+  variables:
+    ENVIRONMENT: "pro"

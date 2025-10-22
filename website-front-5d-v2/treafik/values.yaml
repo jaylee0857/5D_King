@@ -1,0 +1,9 @@
+ingressroute:
+  enabled: true
+  host: "official.5dking888.tw"
+  entryPoints:
+    - web
+    - websecure
+  service:
+    name: website-5d-v2-service
+    port: 80

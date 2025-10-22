@@ -1,0 +1,6 @@
+host: "dev-official.5dking888.tw"
+
+service:
+  name: website-5d-v2-service
+  port: 80
+  namespace: dev

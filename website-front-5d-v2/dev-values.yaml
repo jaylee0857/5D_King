@@ -1,0 +1,20 @@
+service:
+  name: website-5d-v2-service
+  app: website-5d-v2-service
+  selector: website-5d-v2-service
+  port:
+    protocol: TCP
+    port: 80
+    targetPort: 80
+  type: ClusterIP
+replicaCount: 1
+
+image:
+  repository: asia-east1-docker.pkg.dev/way-win-dev/website/5d_v2
+  pullPolicy: Always
+
+containerPort: 80
+
+labels:
+  module: backend
+  app: web-site

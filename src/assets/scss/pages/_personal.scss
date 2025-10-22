@@ -1,0 +1,161 @@
+.personal-wrap {
+    padding: 24px;
+    @include MQ(m480) {
+        padding: 24px 10px;
+    }
+}
+
+.personal-info {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    figure {
+        position: relative;
+        flex: 0 0 140px;
+        height: 140px;
+        span {
+            position: absolute;
+            bottom: 0;
+            left: -10px;
+        }
+    }
+    ul {
+        padding-top: 20px;
+        padding-left: 16px;      
+    }
+    li {
+        display: flex;
+        align-items: center;
+        min-height: 50px;
+        gap: 8px;
+        img {
+            width: 24px;
+        }
+        p {
+            flex: 1;
+            font-size:var(--sm-size);
+            color: var(--text2);
+        }
+    }
+    @include MQ(t960) {
+        ul {
+            padding-top: 0;
+            padding-left: 0;
+        }
+    }
+    @include MQ(m480) {
+        gap: 16px;
+        figure {
+            flex: 0 0 120px;
+            height: 120px;
+            span {
+                left: -6px;
+                max-width: 50px;
+            }
+        }
+    }
+}
+
+.personal-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    @include MQ(d1280) {
+        grid-template-columns: repeat(1, 1fr);
+    }
+}
+
+.personal-item {
+    display: flex;
+    gap: 8px;
+    min-height: 50px;
+    font-size: var(--lg-size);
+    color: var(--text2);
+    margin-bottom: 20px;
+    label {
+        line-height: 30px;
+        flex: 0 0 100px;
+    }
+    p {
+        display: inline-block;
+        vertical-align: middle;
+        word-break: break-all;
+        line-height: 30px;
+    }
+    button {
+        display: inline-block;
+        vertical-align: middle;
+        margin-left: 4px;
+    }
+    .tips {
+        display: block;
+        font-size: 1rem;
+        color: var(--red);
+        padding-top: 5px;
+    }
+    .promot {
+        display: block;
+        font-size: 1rem;
+        color: transparent;
+        background: var(--text-linear1);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        padding-top: 5px;
+    }
+    @include MQ(t960) {
+        margin-bottom: 10px;
+    }
+    @include MQ(m480) {
+        display: block;
+        label {
+            line-height: 1.5;
+        }
+        p {
+            display: block;
+            line-height: 1.5;
+        }
+        button {
+            display: block;
+            margin-left: 0;
+        }
+        .tips {
+            font-size: 0.875rem;
+        }
+        .promot {
+            font-size: 0.875rem;
+            font-weight: 700;
+        }
+    }
+}
+
+.birth-wrap {
+    p {
+        display: block;
+    }
+    .input-style {
+        margin-bottom: 8px;
+    }
+    .btns {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        max-width: 275px;
+        button {
+            flex: 0 0 55px;
+            margin-left: 0;
+        }
+    }
+    @include MQ(m480) {
+        .btns {
+            max-width: 265px;
+        }
+    }
+}
+
+.birth-form {
+    display: none;
+    &.is-active {
+        display: block;
+    }
+}

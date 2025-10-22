@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="<%= VITE_FAVICON_URL %>" />
+    <!--字體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bentham&family=Orbitron:wght@400..900&display=swap"
+      rel="stylesheet"
+    />
+    <meta name="description" content="<%= VITE_PROJECT_DESCRIPTION %>" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= VITE_SITE_TITLE %></title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <style>
+      html {
+        touch-action: manipulation;
+      }
+    </style>
+  </head>
+  <body class="page-index">
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+  <script>
+    window.addEventListener(
+      "wheel",
+      function (event) {
+        if (event.ctrlKey) {
+          // 如果用戶使用了 Ctrl+滾輪進行縮放，則阻止
+          event.preventDefault();
+        }
+      },
+      { passive: false }
+    );
+  </script>
+</html>

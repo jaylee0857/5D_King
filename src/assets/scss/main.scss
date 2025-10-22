@@ -1,0 +1,17 @@
+@import "@/assets/scss/global/reset";
+html,
+body {
+  // height: 100%;
+  font-family:
+    "Outfit",
+    "微軟正黑體",
+    Microsoft JhengHei,
+    Tahoma,
+    Geneva,
+    Verdana,
+    sans-serif;
+}
+
+.btn--disable{
+  filter: grayscale(1);
+}

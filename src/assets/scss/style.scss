@@ -1,0 +1,30 @@
+@charset "utf-8";
+
+// 基本設定
+@import "base/normalize";
+@import "base/reset";
+@import "base/mq";
+@import "base/mixins";
+@import "base/variables";
+
+// 共用架構
+@import "layout/layout";
+@import "layout/header";
+@import "layout/footer";
+@import "layout/side";
+@import "layout/popup";
+@import "layout/animation";
+
+// 模組
+@import "mods/swiper";
+@import "mods/slick";
+@import "mods/aos";
+
+// 頁面
+@import "pages/index";
+@import "pages/news";
+@import "pages/intro";
+@import "pages/give";
+@import "pages/personal";
+@import "pages/deposit";
+@import "pages/service";

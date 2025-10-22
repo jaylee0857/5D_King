@@ -1,0 +1,84 @@
+:root {
+    // base set
+    --center-width: 1512px;
+
+    // theme
+    --color1: #B78E3E;
+    --color2: #EEE09E;
+    --color3: #3E2E2C;
+    --color4: #E1CFC7;
+    --color5: #F7C034;
+
+    // header
+    --header-bg: var(--color3);
+    --header-link-bg: linear-gradient(to bottom, #f7e4be 0%,#584534 15%,#241623 100%);
+    --header-sub-bg: #2B1A17;
+
+    // footer
+    --footer-bg: #0E111C;
+
+    // container
+    --container-bg: #271924;
+    --container-mobile-bg: #0B0B12;
+    --block-bg1: #0B0B12;
+    --block-bg2: #2B2831;
+    --block-bg3: #25253E;
+    --block-bg4: #1A1A28;
+    --block-border: #2C2116;
+    --links-bg: linear-gradient(to bottom, #535553 0%,#656565 18%,#656565 32%,#656565 32%,#575757 37%,#0d0d0d 50%,#2a2a2a 75%,#191819 100%);
+    --links-bg-active: linear-gradient(to bottom, #d3b16d 0%,#f1d294 25%,#ffecc8 40%,#ddb870 50%,#a0731b 71%,#a0731b 82%,#b68e3f 100%);
+
+    // modal
+    --popup-bg: var(--color3);
+    --popup-head-bg: linear-gradient(to bottom, transparent 0%,#33303d 100%);
+    --popup-head-border: #5B5D61;
+
+    // pages
+    --news-bg: #090706;
+    --news-head-bg: linear-gradient(to bottom, rgba(51,48,61,0) 0%,rgba(51,48,61,1) 100%);;
+    --news-head-border: #5B5D61;
+
+    // input
+    --input-bg: #C8CBC1;
+    --input-border: #E9E3DD;
+    --placeholder: #7E7974;
+    --disabled: #7E7974;
+
+    // border
+    --border1: #2C2116;
+    --border2: #C3B78C;
+    --border3: #85647E;
+
+    // title
+    --title-bg: #182945;
+    --title-border: #354458;
+    --title1: #CF8A7A;
+
+    // text
+    --text1: #FFFFFF;
+    --text2: #E9E3DD;
+    --text-hover: var(--color5);
+    --text-linear1: linear-gradient(to bottom, #fff477 0%,#ffae00 100%);
+    --text-linear2: linear-gradient(180deg, #FFF 0%, #77BDFF 37.21%, #06F 100%);
+    --red: #FD4E23;
+    --orange: #FF754B;
+    --blue: #23C3FD;
+
+    // font-size
+    --xl-size: 1.25rem;
+    --lg-size: 1.125rem;
+    --sm-size: .875rem;
+    --xs-size: .75rem;
+
+    @include MQ(t960) {
+        --xl-size: 1.125rem;
+        --lg-size: 1rem;
+        --sm-size: .875rem;
+        --xs-size: .75rem;
+    }
+}
+
+
+
+// google font
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@100..900&family=Sansita:ital,wght@0,400;0,700;0,800;0,900;1,400;1,700;1,800;1,900&display=swap');
